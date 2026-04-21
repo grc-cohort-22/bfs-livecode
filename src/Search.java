@@ -1,3 +1,10 @@
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Queue;
+import java.util.Set;
+
 public class Search {
      /**
      * Finds the location of the nearest reachable cheese from the rat's position.
@@ -28,7 +35,70 @@ public class Search {
      * @throws CrowdedMazeException if there is more than one rat in the maze
      * @throws HungryRatException if there is no reachable cheese
      */
-    public static int[] nearestCheese(char[][] maze) throws EscapedRatException, CrowdedMazeException, HungryRatException {
-        return null;
+    public static Location nearestCheese(char[][] maze) throws EscapedRatException, CrowdedMazeException, HungryRatException {
+        Location start = ratLocation(maze);
+
+        Queue<Location> queue = new LinkedList<>();
+        queue.add(start);
+
+        Set<Location> visited = new HashSet<>();
+
+        while(!queue.isEmpty()) {
+            Location current = queue.poll();
+            if(visited.contains(current)) continue;
+
+            if(maze[current.row()][current.column()] == 'c') return current;
+
+            visited.add(current);
+
+            for(Location neighbor: neighbors(maze, current)) {
+                queue.add(neighbor);
+            }
+        }
+
+        throw new HungryRatException();
+    }
+
+    public static List<Location> neighbors(char[][] maze, Location current) {
+        List<Location> result = new ArrayList<>();
+
+        int[][] moves = new int[][] {
+            {-1, 0}, // up
+            {1, 0},  // down
+            {0, -1}, // left
+            {0, 1}   // right
+        };
+
+        for(int[] move : moves) {
+            int newR = current.row() + move[0];
+            int newC = current.column() + move[1];
+
+            if(newR >= 0 && newR < maze.length && 
+                newC >= 0 && newC < maze[0].length && 
+                maze[newR][newC] != 'w') {
+                result.add(new Location(newR, newC));
+            }
+        }
+
+        return result;
+    }
+    public static Location ratLocation(char[][] maze) throws EscapedRatException, CrowdedMazeException {
+        Location location = null;
+        for(int r = 0; r < maze.length; r++) {
+            for(int c = 0; c < maze[0].length; c++) {
+                if(maze[r][c] == 'R') {
+                    if(location == null) {
+                        location = new Location(r, c);
+                    } else {
+                        throw new CrowdedMazeException();
+                    }
+                }
+            }
+        }
+        if(location == null) {
+            throw new EscapedRatException();
+        }
+
+        return location;
     }
 }
